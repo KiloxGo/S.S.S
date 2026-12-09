@@ -17,7 +17,7 @@ jobs:
             name: SSS-macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - name: Build
@@ -33,7 +33,7 @@ jobs:
           cp -r "$bin"/sss* "$bin"/skill dist/ 2>/dev/null || true
           rm -f dist/sss-tests*
           cp README.md dist/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.name }}
           path: dist
