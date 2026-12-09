@@ -1,0 +1,85 @@
+include(FetchContent)
+
+set(FETCHCONTENT_QUIET ON)
+set(SSS_SAVED_SHARED ${BUILD_SHARED_LIBS})
+set(BUILD_SHARED_LIBS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+function(sss_force name value)
+  set(${name} ${value} CACHE INTERNAL "")
+endfunction()
+
+sss_force(JSON_BuildTests OFF)
+sss_force(JSON_Install OFF)
+sss_force(JSON_ImplicitConversions OFF)
+FetchContent_Declare(nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+  URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+  EXCLUDE_FROM_ALL)
+FetchContent_MakeAvailable(nlohmann_json)
+
+if(NOT WIN32)
+  find_package(CURL QUIET)
+endif()
+if(CURL_FOUND)
+  set(SSS_CURL CURL::libcurl)
+else()
+  sss_force(BUILD_CURL_EXE OFF)
+  sss_force(BUILD_STATIC_LIBS ON)
+  sss_force(BUILD_TESTING OFF)
+  sss_force(BUILD_LIBCURL_DOCS OFF)
+  sss_force(BUILD_MISC_DOCS OFF)
+  sss_force(ENABLE_CURL_MANUAL OFF)
+  sss_force(BUILD_EXAMPLES OFF)
+  sss_force(CURL_DISABLE_INSTALL ON)
+  sss_force(PICKY_COMPILER OFF)
+  sss_force(CURL_USE_PKGCONFIG OFF)
+  sss_force(CURL_USE_LIBPSL OFF)
+  sss_force(CURL_USE_LIBSSH2 OFF)
+  sss_force(CURL_USE_LIBSSH OFF)
+  sss_force(CURL_USE_GSSAPI OFF)
+  sss_force(USE_LIBIDN2 OFF)
+  sss_force(USE_NGHTTP2 OFF)
+  sss_force(CURL_BROTLI OFF)
+  sss_force(CURL_ZSTD OFF)
+  sss_force(CURL_ZLIB OFF)
+  sss_force(ENABLE_ARES OFF)
+  foreach(feature ALTSVC AWS DICT DOH FILE FTP GOPHER IMAP LDAP LDAPS MQTT POP3 RTSP SMTP SMB TELNET TFTP IPFS
+                  WEBSOCKETS NETRC KERBEROS_AUTH NEGOTIATE_AUTH NTLM DIGEST_AUTH)
+    sss_force(CURL_DISABLE_${feature} ON)
+  endforeach()
+  if(WIN32)
+    sss_force(CURL_USE_SCHANNEL ON)
+    sss_force(CURL_USE_OPENSSL OFF)
+  else()
+    sss_force(CURL_USE_OPENSSL ON)
+  endif()
+  FetchContent_Declare(curl
+    URL https://github.com/curl/curl/releases/download/curl-8_23_0/curl-8.23.0.tar.xz
+    URL_HASH SHA256=8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(curl)
+  set(SSS_CURL CURL::libcurl_static)
+  if(NOT TARGET ${SSS_CURL})
+    set(SSS_CURL CURL::libcurl)
+  endif()
+endif()
+
+if(NOT WIN32)
+  sss_force(SDL_SHARED OFF)
+  sss_force(SDL_STATIC ON)
+  sss_force(SDL_TEST_LIBRARY OFF)
+  sss_force(SDL_EXAMPLES OFF)
+  sss_force(SDL_INSTALL OFF)
+  foreach(subsystem AUDIO CAMERA JOYSTICK HAPTIC HIDAPI SENSOR POWER GPU RENDER VULKAN METAL)
+    sss_force(SDL_${subsystem} OFF)
+  endforeach()
+  FetchContent_Declare(sdl3
+    URL https://github.com/libsdl-org/SDL/releases/download/release-3.4.18/SDL3-3.4.18.tar.gz
+    URL_HASH SHA256=9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3
+    EXCLUDE_FROM_ALL)
+  FetchContent_MakeAvailable(sdl3)
+  set(SSS_SDL SDL3::SDL3-static)
+endif()
+
+set(BUILD_SHARED_LIBS ${SSS_SAVED_SHARED})
