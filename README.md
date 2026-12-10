@@ -1,6 +1,6 @@
 # S.S.S
 
-**SJTU Study Stack** —— 把一门课的全部资料堆成一个会自己长大的本地知识库。
+**SJTU Study Stack**
 
 SSS 从 Canvas、课堂录播、选课社区和传承交大收集课程资料，整理成普通文件夹：课件按教师的目录结构存放，单元按周次排好，作业带着题面和你的提交，录播变成带时间戳的讲稿。之后每次同步只拿新增和更新的内容，并记下这一周课程推进了什么。人用桌面应用浏览，AI 通过 MCP 和 Skill 读取、检查和更新同一个文件夹。
 
@@ -24,8 +24,6 @@ SSS 从 Canvas、课堂录播、选课社区和传承交大收集课程资料，
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
-
-Windows 上用 Visual Studio 2022 生成器即可（`-G "Visual Studio 17 2022" -A x64`）。产物是 `sss`（桌面应用）、`sss-cli`（命令行与 MCP）和 `skill/` 目录，三者放在一起分发。Linux 需要系统的 X11/Wayland 与 OpenGL 开发包供 SDL3 使用，有 libcurl 开发包时会直接使用系统版本。
 
 ## 使用
 
@@ -55,8 +53,6 @@ Windows 上用 Visual Studio 2022 生成器即可（`-G "Visual Studio 17 2022" 
       .sss/                        manifest、进度、更新记录、评价数据
 ```
 
-同步规则：同一条平台内容永远对应同一个文件；内容变化时更新文件并记为“更新”，平台删除时记为“移除”但保留本地文件；不会覆盖不属于 SSS 的文件，也不会碰 `笔记/`。
-
 ## 给 AI 使用
 
 把 `sss-cli` 注册为 MCP 服务器（应用的“设置 → AI 助手”里可以一键复制带完整路径的配置）：
@@ -72,26 +68,6 @@ Windows 上用 Visual Studio 2022 生成器即可（`-G "Visual Studio 17 2022" 
 工具：`sss_courses`（课程与目录）、`sss_check`（检查新内容）、`sss_sync`（同步）、`sss_changes`（更新记录）、`sss_progress`（作业与进度）。没有 MCP 时，同样的功能可以直接用命令行：`sss-cli courses | check | sync | changes | progress`。
 
 `skill/sss-course/SKILL.md` 说明了目录约定和工作方式，可以在设置里一键安装到 `~/.claude/skills/`。
-
-## 代码结构
-
-参照 [b-music](https://github.com/KiloxGo/b-music) 的技术栈：C++20、Dear ImGui + FreeType + OpenGL，Windows 上是 Win32 自绘无边框窗口，macOS/Linux 用 SDL3。
-
-```
-src/core/   平台客户端与知识库同步，不依赖界面
-  Http        libcurl 会话；手动跟随重定向，令牌不会发给其他域名
-  Canvas      Canvas API 与录播 LTI
-  Community   选课社区、传承交大
-  Html        HTML → Markdown
-  Sync        清单比对：检查 / 同步 / 更新记录
-  Library     设置、凭据、课程列表
-  Api         CLI 与 MCP 共用的操作
-src/app/    Service：后台线程执行网络任务，结果回到 UI 线程
-src/ui/     设计系统（Ui）、窗口壳（Win32 / SDL3）、各页面
-src/cli/    sss-cli 与 MCP 服务器
-skill/      给 AI 的 Skill
-tests/      core 的单元测试
-```
 
 ---
 
