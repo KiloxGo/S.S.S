@@ -44,17 +44,30 @@ jobs:
     if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
-        with:
-          path: artifacts
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          cd artifacts
-          for dir in */; do (cd "$dir" && zip -qr "../${dir%/}-$TAG.zip" .); done
-          ls *.zip
-          gh release create "$TAG" *.zip --repo "$GITHUB_REPOSITORY" --title "SSS $TAG" --generate-notes
+          # Use the original artifact archives so publishing does not depend on their extraction layout.
+          artifacts=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '
+            .artifacts[]
+            | select(.expired == false and (.name == "SSS-windows-x64" or .name == "SSS-macos-arm64"))
+            | [.id, .name, .digest] | @tsv')
+          if [[ -z "$artifacts" ]]; then
+            echo "::error::No platform build artifacts are available for $TAG"
+            exit 1
+          fi
+
+          assets=()
+          while IFS=$'\t' read -r id name digest; do
+            asset="$name-$TAG.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$asset"
+            printf '%s  %s\n' "${digest#sha256:}" "$asset" | sha256sum -c -
+            assets+=("$asset")
+          done <<< "$artifacts"
+
+          gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --verify-tag --title "SSS $TAG" --generate-notes

@@ -18,7 +18,9 @@ SSS 从 Canvas、课堂录播、选课社区和传承交大收集课程资料，
 
 ## 下载与构建
 
-[Actions](../../actions/workflows/build.yml) 里有 Windows 和 macOS 的构建产物。从源码构建需要 CMake 3.25+ 和 C++20 编译器，依赖（libcurl、nlohmann/json、SDL3）由 CMake 自动下载：
+在 [GitHub Releases](https://github.com/KiloxGo/S.S.S/releases/latest) 下载最新版。Windows x64 选择 `SSS-windows-x64-<版本>.zip`，Apple 芯片 Mac 选择 `SSS-macos-arm64-<版本>.zip`。
+
+从源码构建需要 CMake 3.25+ 和 C++20 编译器。CMake 会自动下载依赖（libcurl、nlohmann/json、SDL3）。
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
